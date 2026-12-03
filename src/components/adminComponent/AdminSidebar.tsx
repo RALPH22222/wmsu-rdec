@@ -4,10 +4,19 @@ import {
   Calendar,
   CalendarCheck,
   ClipboardCheck,
+  ClipboardList,
+  DollarSign,
+  FileSignature,
+  FileText,
+  FileUp,
   Gavel,
   FolderArchive,
+  Handshake,
+  History,
+  LayoutDashboard,
   LogOut,
   Mail,
+  Receipt,
   ScrollText,
   User,
   Users,
@@ -20,42 +29,75 @@ import { LogoutModal } from './LogoutModal';
 
 export type AdminSidebarProps = { mobileOpen?: boolean; onCloseMobile?: () => void };
 
+// Admin is the superset of every role. The RPDU section links to the admin-mounted
+// RPDU pages (/admin/*); the Evaluator and Proponent sections link to those roles'
+// existing trees, which the admin may act in with its own account.
 const navGroups = [
   {
-    id: 'proposal-pipeline',
+    id: 'rpdu-pipeline',
     label: 'Proposal Pipeline',
     items: [
       { name: 'Call for Proposals', path: '/admin', icon: Calendar },
       { name: 'Preliminary Screening', path: '/admin/screening', icon: ClipboardCheck },
       { name: 'Technical Evaluations', path: '/admin/evaluations', icon: Users },
-    ],
-  },
-  {
-    id: 'aihr-scheduling',
-    label: 'AIHR & Scheduling',
-    items: [
       { name: 'AIHR Invitations', path: '/admin/aihr-invitations', icon: Mail },
       { name: 'AIHR & En Banc', path: '/admin/aihr', icon: Gavel },
-      { name: 'Inception Scheduling', path: '/admin/scheduling', icon: CalendarCheck },
-    ],
-  },
-  {
-    id: 'external-projects',
-    label: 'External Projects',
-    items: [
       { name: 'Outsourced Projects', path: '/admin/outsourced-projects', icon: FolderArchive },
-    ],
-  },
-  {
-    id: 'documents-archive',
-    label: 'Documents & Archive',
-    items: [
+      // These two have no admin-specific page; they reuse the RPDU routes (admin is
+      // admitted by the route guard and keeps the unified sidebar there).
+      { name: 'External Funding Requests', path: '/rpdu/external-funding', icon: Handshake },
+      { name: 'Budget Allocations', path: '/rpdu/budgets', icon: Receipt },
+      { name: 'Inception Scheduling', path: '/admin/scheduling', icon: CalendarCheck },
       { name: 'Official Memorandums', path: '/admin/memos', icon: ScrollText },
       { name: 'Official Letters & Contracts', path: '/admin/letters', icon: Mail },
       { name: 'Issued Documents Archive', path: '/admin/archive', icon: Archive },
     ],
   },
+  {
+    id: 'evaluator-desk',
+    label: 'Evaluator Desk',
+    items: [
+      { name: 'Evaluator Dashboard', path: '/evaluator', icon: LayoutDashboard },
+      { name: 'Assigned Reviews', path: '/evaluator/reviews', icon: ClipboardList },
+      { name: 'Invitation Letters', path: '/evaluator/letters', icon: FileText },
+    ],
+  },
+  {
+    id: 'proponent-portal',
+    label: 'Proponent Portal',
+    items: [
+      { name: 'Concept Proposal', path: '/proponent', icon: FileText },
+      { name: 'Detailed Proposal', path: '/proponent/detailed-proposals', icon: FileUp },
+      { name: 'AIHR Invitations', path: '/proponent/aihr-invitations', icon: Mail },
+      { name: 'External Funding', path: '/proponent/external-funding', icon: Handshake },
+      { name: 'Evaluation & Revisions', path: '/proponent/revisions', icon: History },
+      { name: 'Budget Allocation', path: '/proponent/budget', icon: DollarSign },
+      { name: 'Documents & Contracts', path: '/proponent/documents', icon: FileSignature },
+      { name: 'Memorandums', path: '/proponent/memos', icon: ScrollText },
+    ],
+  },
 ];
+
+// Root paths must not match every sub-route via prefix; they get explicit extras.
+const ROOT_PATHS = new Set(['/admin', '/evaluator', '/proponent']);
+const EXTRA_ACTIVE: Record<string, (p: string) => boolean> = {
+  '/admin': (p) => p.startsWith('/admin/calls/'),
+  '/admin/memos': (p) => p.startsWith('/admin/aihr-memos'),
+  '/admin/archive': (p) => p.startsWith('/admin/issued-documents'),
+  '/proponent': (p) =>
+    p === '/proponent/submit' ||
+    p === '/proponent/tracker' ||
+    p === '/dashboard' ||
+    p.startsWith('/proponent/proposals/'),
+  '/proponent/documents': (p) => p.startsWith('/proponent/letters') || p.startsWith('/proponent/contracts'),
+};
+
+const isActivePath = (pathname: string, path: string) => {
+  if (pathname === path) return true;
+  if (EXTRA_ACTIVE[path]?.(pathname)) return true;
+  if (!ROOT_PATHS.has(path) && pathname.startsWith(`${path}/`)) return true;
+  return false;
+};
 
 export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebarProps) {
   const { user, profile, loadingProfile, signOut } = useAuth();
@@ -110,7 +152,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
                   <span className="block text-base font-extrabold uppercase tracking-tight text-slate-900 sm:text-lg">
                     WMSU <span className="text-brand">RDEC</span>
                   </span>
-                  <span className="inline-block rounded-xs border border-slate-900 bg-slate-900 px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider text-white">
+                  <span className="inline-block rounded-xs border border-brand-dark bg-brand-dark px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider text-white">
                     Admin Console
                   </span>
                 </div>
@@ -143,17 +185,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
                 </p>
                 <div className="space-y-1">
                   {group.items.map((item) => {
-                    const active =
-                      pathname === item.path ||
-                      (item.path === '/admin/memos' &&
-                        (pathname.startsWith('/admin/memos') || pathname.startsWith('/admin/aihr-memos'))) ||
-                      (item.path === '/admin/archive' &&
-                        (pathname.startsWith('/admin/archive') || pathname.startsWith('/admin/issued-documents'))) ||
-                      (item.path === '/admin/letters' && pathname.startsWith('/admin/letters/')) ||
-                      (item.path === '/admin/outsourced-projects' && pathname.startsWith('/admin/outsourced-projects/')) ||
-                      (item.path === '/admin/screening' && pathname.startsWith('/admin/screening/')) ||
-                      (item.path === '/admin/evaluations' && pathname.startsWith('/admin/evaluations/')) ||
-                      (item.path === '/admin' && pathname.startsWith('/admin/calls/'));
+                    const active = isActivePath(pathname, item.path);
                     const Icon = item.icon;
                     return (
                       <Link
@@ -163,14 +195,14 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
                         aria-current={active ? 'page' : undefined}
                         className={`group flex items-center gap-3 rounded-sm px-3.5 py-2.5 text-xs font-semibold transition-all border ${
                           active
-                            ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
+                            ? 'border-brand-dark bg-brand-dark text-white shadow-2xs'
                             : 'border-transparent text-slate-700 hover:border-slate-300 hover:bg-white/80 hover:text-slate-900'
                         }`}
                       >
                         <Icon
                           aria-hidden="true"
                           className={`h-4 w-4 shrink-0 transition-colors ${
-                            active ? 'text-red-400' : 'text-slate-500 group-hover:text-slate-800'
+                            active ? 'text-white' : 'text-slate-500 group-hover:text-slate-800'
                           }`}
                         />
                         <span className="truncate">{item.name}</span>
@@ -187,7 +219,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
         <div className="shrink-0 border-t border-slate-200 bg-slate-200/60 p-3.5">
           <div className="flex items-center justify-between gap-3 rounded-sm border border-slate-300 bg-white p-3 shadow-2xs">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-slate-800 bg-slate-900 text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-brand-dark bg-brand-dark text-white">
                 <User className="h-5 w-5" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">

@@ -57,6 +57,7 @@ import EvaluatorInvitePage from './pages/auth/EvaluatorInvitePage';
 import { DocumentPreviewPage } from './pages/DocumentPreviewPage';
 import { Toast } from './components/Toast';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { RequireRole } from './components/RequireRole';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -118,7 +119,8 @@ export function App() {
 
             {/* Protected Portal Routes (Requires Active Authentication) */}
             <Route element={<ProtectedRoute />}>
-              {/* Proponent Dashboard Layout */}
+              {/* Proponent Dashboard Layout (ADMIN is admitted everywhere) */}
+              <Route element={<RequireRole allow={['PROPONENT']} />}>
               <Route element={<Layout />}>
                 <Route path="/proponent" element={<ProponentDashboard />} />
                 <Route path="/proponent/tracker" element={<Navigate to="/proponent?tab=tracker" replace />} />
@@ -142,8 +144,10 @@ export function App() {
                 <Route path="/proponent/profile" element={<ProfilePage />} />
                 <Route path="/dashboard" element={<ProponentDashboard />} />
               </Route>
+              </Route>
 
               {/* Dedicated Evaluator Layout */}
+              <Route element={<RequireRole allow={['EVALUATOR']} />}>
               <Route element={<EvaluatorLayout />}>
                 <Route path="/evaluator" element={<EvaluatorDashboard />} />
                 <Route path="/evaluator/reviews" element={<EvaluatorReviewsPage />} />
@@ -151,8 +155,10 @@ export function App() {
                 <Route path="/evaluator/letters" element={<EvaluatorLettersPage />} />
                 <Route path="/evaluator/profile" element={<ProfilePage />} />
               </Route>
+              </Route>
 
               {/* Dedicated Admin Layout */}
+              <Route element={<RequireRole allow={['ADMIN']} />}>
               <Route element={<AdminLayout />}>
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/calls/new" element={<CallFormPage role="admin" mode="create" />} />
@@ -182,8 +188,10 @@ export function App() {
                 <Route path="/admin/evaluations/:id" element={<PipelineProposalDetailPage role="admin" />} />
                 <Route path="/admin/notarization" element={<Navigate to="/admin/archive?filter=CONTRACT" replace />} />
               </Route>
+              </Route>
 
               {/* Dedicated RPDU Layout */}
+              <Route element={<RequireRole allow={['RPDU']} />}>
               <Route element={<RpduLayout />}>
                 <Route path="/rpdu" element={<RpduDashboard />} />
                 <Route path="/rpdu/calls/new" element={<CallFormPage role="rpdu" mode="create" />} />
@@ -217,6 +225,7 @@ export function App() {
                 <Route path="/rpdu/budgets/:allocationId" element={<RpduBudgetAllocationReviewPage />} />
                 <Route path="/rpdu/profile" element={<ProfilePage />} />
                 <Route path="/rpdu/notarization" element={<Navigate to="/rpdu/archive?filter=CONTRACT" replace />} />
+              </Route>
               </Route>
             </Route>
 

@@ -3,10 +3,15 @@ import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, ChevronRight } from 'lucide-react';
 import { RpduSidebar } from '../components/rpduComponent/RpduSidebar';
+import { AdminSidebar } from '../components/adminComponent/AdminSidebar';
+import { useAuth } from '../context/AuthContext';
 
 export const RpduLayout: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
+  const { profile } = useAuth();
+  // Admin is the superset of every role: keep the unified admin sidebar in every tree.
+  const Sidebar = profile?.role === 'ADMIN' ? AdminSidebar : RpduSidebar;
 
   const getPageTitle = () => {
     if (location.pathname === '/rpdu/profile') return 'Institutional Profile & Affiliation';
@@ -38,8 +43,8 @@ export const RpduLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans selection:bg-[#C8102E] selection:text-white">
-      {/* Shared Sidebar */}
-      <RpduSidebar
+      {/* Shared Sidebar; admin sees the unified sidebar */}
+      <Sidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />

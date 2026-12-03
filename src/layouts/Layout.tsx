@@ -3,10 +3,15 @@ import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, ChevronRight } from 'lucide-react';
 import { ProponentSidebar } from '../components/proponentComponent/ProponentSidebar';
+import { AdminSidebar } from '../components/adminComponent/AdminSidebar';
+import { useAuth } from '../context/AuthContext';
 
 export default function Layout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
+  const { profile } = useAuth();
+  // Admin is the superset of every role: keep the unified admin sidebar in every tree.
+  const Sidebar = profile?.role === 'ADMIN' ? AdminSidebar : ProponentSidebar;
 
   const getPageTitle = () => {
     if (location.pathname === '/proponent/tracker') return 'Proposal Progress Tracker';
@@ -39,8 +44,8 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans selection:bg-[#C8102E] selection:text-white">
-      {/* Shared Proponent Sidebar (w-72 matching RPDU) */}
-      <ProponentSidebar
+      {/* Shared Proponent Sidebar (w-72 matching RPDU); admin sees the unified sidebar */}
+      <Sidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
