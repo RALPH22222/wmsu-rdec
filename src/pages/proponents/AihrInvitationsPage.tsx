@@ -10,7 +10,10 @@ import { AIHR_REPLY_LABELS } from '../../lib/aihrMeta';
 import { formatFileSize, formatSubmissionDateTime } from '../../lib/format';
 
 const buttonClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50';
+const primaryActionClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-brand bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 const inputClass = 'mt-1 min-h-12 w-full rounded border border-slate-300 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-brand';
+const AIHR_TEMPLATE_FILE = 'Template-RPDU_AIHR.pptx';
+const AIHR_TEMPLATE_URL = `/${AIHR_TEMPLATE_FILE}`;
 const ALLOWED_PRESENTATION_TYPES = new Set([
   'application/pdf',
   'application/vnd.ms-powerpoint',
@@ -90,8 +93,8 @@ function Invitation({ invitation, onSaved }: { invitation: ProponentAihrInvitati
       <div className="space-y-2">
         <h3 className="text-lg font-semibold">Presentation PPT template</h3>
         <p className="text-base text-slate-600">Please follow the RPDU PowerPoint (PPT) template when preparing your AIHR presentation, then upload your completed slide deck below for RPDU.</p>
-        <p id={`${invitation.conceptId}-ppt-template-help`} className="break-words text-sm text-slate-600"><span className="font-semibold text-slate-700">Template:</span> AIHR Presentation Template (placeholder). The official template link will be provided by RPDU.</p>
-        <div className="pt-2"><button type="button" disabled aria-describedby={`${invitation.conceptId}-ppt-template-help`} className={`${buttonClass} border-brand bg-brand text-white disabled:hover:bg-brand`}><Download aria-hidden="true" className="h-4 w-4" />Download PPT template</button></div>
+        <p id={`${invitation.conceptId}-ppt-template-help`} className="break-words text-sm text-slate-600"><span className="font-semibold text-slate-700">Template:</span> {AIHR_TEMPLATE_FILE} (official RPDU PowerPoint template).</p>
+        <div className="pt-2"><a href={AIHR_TEMPLATE_URL} download={AIHR_TEMPLATE_FILE} aria-describedby={`${invitation.conceptId}-ppt-template-help`} className={primaryActionClass}><Download aria-hidden="true" className="h-4 w-4 shrink-0" />Download PPT template</a></div>
       </div>
       {invitation.presentationFileUrl && (
         <div className="space-y-2 rounded-sm border border-emerald-200 bg-emerald-50/60 p-4">
