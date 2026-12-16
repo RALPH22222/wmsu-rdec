@@ -1175,7 +1175,7 @@ export const BudgetAllocationForm: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       {/* Datalists for selecting reference items from the Line-Item Budget Template */}
       <datalist id={mooeDatalistId}>
         {MOOE_TEMPLATE_CATALOG.map((option) => (
@@ -1188,137 +1188,162 @@ export const BudgetAllocationForm: React.FC = () => {
         ))}
       </datalist>
 
-      {/* Top Banner: Official Header & Proposal Selector (expands to full-page white surface when no COTR) */}
+      {/* Page Header + Document Actions (matches other proponent pages) */}
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between print:hidden">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Project Line-Item Budget Allocation
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Formulate the official multi-year Line-Item Budget (LIB) structured strictly by Personnel Services (PS), MOOE, and Equipment Outlay (EO) matching the WMSU-RPDU institutional format.
+          </p>
+        </div>
+
+        {!isLibLocked && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsPrintPreviewOpen(true)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5 text-slate-600" /> Print Preview
+            </button>
+            <button
+              type="button"
+              onClick={handlePrintLib}
+              disabled={hasEoValidationError}
+              title={
+                hasEoValidationError
+                  ? 'Fix Equipment Outlay minimum amount (₱49,999.00 per item) before printing'
+                  : 'Print official Line-Item Budget'
+              }
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-semibold shadow-2xs transition-colors ${
+                hasEoValidationError
+                  ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                  : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 cursor-pointer'
+              }`}
+            >
+              <Printer className="w-3.5 h-3.5 text-[#C8102E]" /> Print LIB
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadLibPdf}
+              disabled={hasEoValidationError || isDownloadingPdf}
+              title={
+                hasEoValidationError
+                  ? 'Fix Equipment Outlay minimum amount (₱49,999.00 per item) before downloading PDF'
+                  : 'Download official Line-Item Budget as PDF'
+              }
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-sm px-4 py-2 text-xs font-semibold shadow-2xs transition-colors ${
+                hasEoValidationError || isDownloadingPdf
+                  ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed'
+                  : 'bg-[#C8102E] hover:bg-[#A00D26] text-white cursor-pointer'
+              }`}
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isDownloadingPdf ? 'Generating PDF...' : 'Download LIB (PDF)'}
+            </button>
+          </div>
+        )}
+      </header>
+
+      {/* Top Card: Budget Summary & Proposal Selector (expands when no COTR) */}
       <div
-        className={`bg-white rounded-md border border-slate-200 shadow-xs print:hidden ${
-          isLibLocked ? 'min-h-[calc(100vh-9rem)] flex flex-col' : 'p-6 space-y-5'
+        className={`bg-white rounded-sm border border-slate-200 shadow-xs print:hidden ${
+          isLibLocked ? 'min-h-[calc(100vh-14rem)] flex flex-col' : 'p-5 sm:p-6 space-y-5'
         }`}
       >
-        <div className={isLibLocked ? 'p-6 space-y-5' : 'space-y-5'}>
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-            <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">
-                Project Line-Item Budget Allocation
-              </h2>
-              <p className="text-xs text-slate-500 mt-1 max-w-xl leading-relaxed">
-                Formulate the official multi-year Line-Item Budget (LIB) structured strictly by Personnel Services (PS), MOOE, and Equipment Outlay (EO) matching the WMSU-RPDU institutional format.
-              </p>
-              {!isLibLocked && (
-                <div className="flex flex-wrap items-center gap-2 mt-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsPrintPreviewOpen(true)}
-                    className="px-3 py-1.5 text-xs font-bold rounded-md border bg-white hover:bg-slate-50 text-slate-700 border-slate-300 shadow-2xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-slate-600" /> Print Preview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePrintLib}
-                    disabled={hasEoValidationError}
-                    title={
-                      hasEoValidationError
-                        ? 'Fix Equipment Outlay minimum amount (₱49,999.00 per item) before printing'
-                        : 'Print official Line-Item Budget'
-                    }
-                    className={`px-3 py-1.5 text-xs font-bold rounded-md border shadow-2xs inline-flex items-center gap-1.5 transition-colors ${
-                      hasEoValidationError
-                        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 cursor-pointer'
-                    }`}
-                  >
-                    <Printer className="w-3.5 h-3.5 text-[#C8102E]" /> Print LIB
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadLibPdf}
-                    disabled={hasEoValidationError || isDownloadingPdf}
-                    title={
-                      hasEoValidationError
-                        ? 'Fix Equipment Outlay minimum amount (₱49,999.00 per item) before downloading PDF'
-                        : 'Download official Line-Item Budget as PDF'
-                    }
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-md shadow-2xs inline-flex items-center gap-1.5 transition-colors ${
-                      hasEoValidationError || isDownloadingPdf
-                        ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed'
-                        : 'bg-[#C8102E] hover:bg-[#A00D26] text-white cursor-pointer'
-                    }`}
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {isDownloadingPdf ? 'Generating PDF...' : 'Download LIB (PDF)'}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Badges: Total Allocated, Cap, Status */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-              {hasProposalApprovedBudget && (<>
-              <div className="text-right p-3 bg-slate-50 rounded-md border border-slate-200 min-w-[140px]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+        <div className={isLibLocked ? 'p-5 sm:p-6 space-y-5' : 'space-y-5'}>
+          {hasProposalApprovedBudget ? (
+            <div className="grid grid-cols-1 gap-3 pb-5 border-b border-slate-100 sm:grid-cols-3">
+              <div className="rounded-sm border border-slate-200/90 bg-slate-50/70 px-4 py-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                   Total Allocated
                 </span>
                 <span
-                  className={`text-lg font-black ${
+                  className={`mt-1 block text-xl font-black tracking-tight tabular-nums ${
                     hasTechnicalReview && isOverBudget ? 'text-rose-600' : 'text-[#C8102E]'
                   }`}
                 >
                   ₱{(hasTechnicalReview ? grandTotal.total : 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
-                <div className="text-[10px] text-slate-500 mt-0.5 font-medium">
+                <div className="text-[11px] text-slate-500 mt-0.5 font-medium tabular-nums">
                   Year 1: ₱{(hasTechnicalReview ? grandTotal.year1 : 0).toLocaleString()} &bull; Year 2: ₱
                   {(hasTechnicalReview ? grandTotal.year2 : 0).toLocaleString()}
                 </div>
               </div>
 
-              <div className="text-right p-3 bg-slate-50 rounded-md border border-slate-200 min-w-[140px]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  {hasProposalApprovedBudget ? 'En Banc Approved Budget' : 'Call Budget Limit'}
+              <div className="rounded-sm border border-slate-200/90 bg-slate-50/70 px-4 py-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  En Banc Approved Budget
                 </span>
-                <span className="text-lg font-black text-slate-900">
+                <span className="mt-1 block text-xl font-black tracking-tight text-slate-900 tabular-nums">
                   ₱{maxBudgetLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
                 <div
-                  className="text-[10px] text-slate-500 mt-0.5 font-medium truncate max-w-[140px]"
-                  title={hasProposalApprovedBudget ? matchedConcept?.title : matchedCall?.title || 'Call Limit'}
+                  className="text-[11px] text-slate-500 mt-0.5 font-medium truncate"
+                  title={matchedConcept?.title || 'Target LIB Amount'}
                 >
-                  {hasProposalApprovedBudget ? 'Target LIB Amount' : matchedCall?.code || 'Call Cap'}
+                  Target LIB Amount
                 </div>
               </div>
-              </>)}
 
               <div
-                className={`px-3 py-2 rounded-md border text-center min-w-[130px] flex flex-col justify-center shrink-0 self-stretch ${
+                className={`rounded-sm border px-4 py-3 flex flex-col justify-between ${
                   hasTechnicalReview && submissionStatus === 'submitted'
                     ? reviewStatus === 'APPROVED' || reviewStatus === 'SIGNED'
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
-                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                      ? 'bg-emerald-50/70 text-emerald-800 border-emerald-200'
+                      : 'bg-amber-50/70 text-amber-800 border-amber-200'
+                    : 'bg-slate-50/70 text-slate-800 border-slate-200/90'
                 }`}
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider block text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider block text-slate-500">
                   Review Status
                 </span>
-                <span className="text-xs font-black flex items-center justify-center gap-1 mt-0.5 whitespace-nowrap">
+                <span className="mt-1 text-base font-bold flex items-center gap-1.5 whitespace-nowrap">
                   {hasTechnicalReview && submissionStatus === 'submitted' ? (
                     reviewStatus === 'APPROVED' || reviewStatus === 'SIGNED' ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Accepted
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Accepted
                       </>
                     ) : (
                       <>
-                        <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" /> Pending Review
+                        <Clock className="w-4 h-4 text-amber-600 shrink-0" /> Pending Review
                       </>
                     )
                   ) : (
                     <>
-                      <FileCheck className="w-3.5 h-3.5 text-slate-500 shrink-0" /> Draft
+                      <FileCheck className="w-4 h-4 text-slate-500 shrink-0" /> Draft
                     </>
                   )}
                 </span>
+                <span className="mt-0.5 block text-[11px] font-medium text-slate-500">
+                  {hasTechnicalReview && submissionStatus === 'submitted'
+                    ? reviewStatus === 'APPROVED' || reviewStatus === 'SIGNED'
+                      ? 'Approved by RPDU'
+                      : 'Awaiting RPDU review'
+                    : 'Not yet submitted'}
+                </span>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Proposal &amp; Review Status</h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Select a cleared proposal with a Certificate of Technical Review (COTR) to unlock your Line-Item Budget.
+                </p>
+              </div>
+              <div className="px-3.5 py-2 rounded-sm border bg-slate-50 text-slate-700 border-slate-200 text-center min-w-[130px] flex flex-col justify-center shrink-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider block text-slate-400">
+                  Review Status
+                </span>
+                <span className="text-xs font-bold flex items-center justify-center gap-1 mt-0.5 whitespace-nowrap">
+                  <FileCheck className="w-3.5 h-3.5 text-slate-500 shrink-0" /> Draft
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Proposal Selector Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs items-end">
