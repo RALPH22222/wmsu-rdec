@@ -112,9 +112,9 @@ export function InternalRevisionHistory({ proposalId }: { proposalId: string }) 
       {total === 0 ? (
         <EmptyState icon={History} title="No history yet" description="Entries appear when the proposal is submitted and revised. You can also add your own." action={<button type="button" onClick={() => setAdding(true)} className={outlined}><Plus className="h-4 w-4" />Add entry</button>} />
       ) : (
-        <div className="overflow-hidden rounded-sm border border-slate-200 bg-white">
+        <div className="@container overflow-hidden rounded-sm border border-slate-200 bg-white">
           <div className={`hidden border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 ${ROW_GRID}`}>
-            <span>Version</span><span>Date</span><span>Record</span><span>RPDU remarks</span><span className="sr-only">Actions</span>
+            <span>Version</span><span>Date</span><span>Record</span><span>RPDU remarks</span>
           </div>
           <ol className="divide-y divide-slate-100">
             {shown.items.map((entry) => (
