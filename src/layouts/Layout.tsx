@@ -43,7 +43,7 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans selection:bg-[#C8102E] selection:text-white">
+    <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans selection:bg-brand selection:text-white">
       {/* Shared Proponent Sidebar (w-72 matching RPDU); admin sees the unified sidebar */}
       <Sidebar
         mobileOpen={mobileSidebarOpen}
@@ -82,7 +82,7 @@ export default function Layout() {
 
             {/* Current Page Indicator with Animated Moving Arrow ">" */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <ChevronRight className="w-6 h-6 sm:w-6.5 sm:h-6.5 text-[#C8102E] animate-arrow-move shrink-0" strokeWidth={2.5} />
+              <ChevronRight className="w-6 h-6 sm:w-6.5 sm:h-6.5 text-brand animate-arrow-move shrink-0" strokeWidth={2.5} />
               <h1 className="text-sm sm:text-base lg:text-lg font-semibold text-slate-800 tracking-tight truncate">
                 {getPageTitle()}
               </h1>
@@ -96,7 +96,7 @@ export default function Layout() {
         </header>
 
         {/* Proponent Main Workspace */}
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 w-full max-w-full overflow-x-hidden">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 w-full max-w-full overflow-x-clip">
           <Outlet />
         </main>
       </div>
