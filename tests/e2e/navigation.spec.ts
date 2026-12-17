@@ -60,7 +60,9 @@ test.describe('Accessibility basics', () => {
     await expect(main).toBeVisible();
 
     const h1 = page.locator('h1').first();
-    await expect(h1).toBeVisible();
+    // The home page shows a loading skeleton (no h1) until the call-for-proposals
+    // data fetch settles, so give this more room than the default 5s.
+    await expect(h1).toBeVisible({ timeout: 15000 });
   });
 
   test('images have alt attributes', async ({ page }) => {
