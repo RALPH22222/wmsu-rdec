@@ -45,6 +45,8 @@ jobs:
         run: npx playwright test --project=chromium
         env:
           CI: true
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: dummy-anon-key
 
       - name: Upload test results
         if: ${{ always() }}
