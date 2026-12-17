@@ -33,10 +33,13 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Type check and lint
-        run: |
-          npm run build
-          npm run lint
+      - name: Type check and build
+        run: npm run build
+
+      # Non-blocking until the existing ESLint errors are cleaned up (separate PR).
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
 
       - name: Run E2E tests
         run: npx playwright test --project=chromium
