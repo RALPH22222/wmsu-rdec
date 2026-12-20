@@ -3,7 +3,6 @@ import { AlertTriangle, Gavel } from 'lucide-react';
 import type { AihrConcept, EnBancOutcome } from '../../../types';
 import type { DeliberationPayload } from '../../../lib/aihrApi';
 import { OUTCOME_META } from '../../../lib/aihrMeta';
-import { isAllowedMeetingDate, manilaToday } from '../../../lib/manilaDate';
 import { ModalShell } from '../../ui/ModalShell';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { TONE_CLASSES } from '../../ui/toneClasses';
@@ -21,7 +20,6 @@ const OUTCOMES = Object.keys(OUTCOME_META) as EnBancOutcome[];
 
 function DecisionForm({ concept, isOpen, onClose, onSubmit, onWithdraw }: EnBancDecisionModalProps & { concept: AihrConcept }) {
   const ids = useId();
-  const todayStr = manilaToday();
   const [outcome, setOutcome] = useState<EnBancOutcome | null>(concept.enBanc?.outcome ?? null);
   const [deliberatedOn, setDeliberatedOn] = useState(concept.enBanc?.deliberatedOn ?? '');
   const [note, setNote] = useState(concept.enBanc?.note ?? '');
@@ -30,14 +28,13 @@ function DecisionForm({ concept, isOpen, onClose, onSubmit, onWithdraw }: EnBanc
   const [confirmingWithdraw, setConfirmingWithdraw] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
 
-  // Mirrors the server's validateDeliberationInput messages; the server re-checks.
+  // Mirrors the server's validateDeliberationInput messages; any valid past or future deliberation date is accepted.
   const outcomeError = outcome ? null : 'Choose an en banc outcome';
-  const dateError = deliberatedOn.trim() && !isAllowedMeetingDate(deliberatedOn.trim(), concept.enBanc?.deliberatedOn) ? 'Deliberation date cannot be in the past' : null;
   const noteError = note.trim().length > MAX_NOTE_LENGTH ? 'Note must be at most 5000 characters' : null;
 
   const handleSave = async () => {
     setShowErrors(true);
-    if (!outcome || dateError || noteError) return;
+    if (!outcome || noteError) return;
     setBusy(true);
     try {
       await onSubmit(concept.id, { outcome, note, deliberatedOn });
@@ -129,14 +126,10 @@ function DecisionForm({ concept, isOpen, onClose, onSubmit, onWithdraw }: EnBanc
           <input
             id={`${ids}-date`}
             type="date"
-            min={todayStr}
             value={deliberatedOn}
             onChange={(e) => setDeliberatedOn(e.target.value)}
-            aria-invalid={Boolean(showErrors && dateError)}
-            aria-describedby={showErrors && dateError ? `${ids}-date-error` : undefined}
-            className={`min-h-11 w-full rounded-sm border bg-white px-3.5 py-2 text-sm text-slate-800 shadow-2xs focus:border-[#C8102E] focus:outline-none focus:ring-1 focus:ring-[#C8102E] sm:w-64 ${showErrors && dateError ? 'border-red-400' : 'border-slate-300'}`}
+            className="min-h-11 w-full rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-2xs focus:border-[#C8102E] focus:outline-none focus:ring-1 focus:ring-[#C8102E] sm:w-64"
           />
-          {showErrors && dateError && <p id={`${ids}-date-error`} className="text-xs font-medium text-red-700">{dateError}</p>}
         </div>
 
         <div className="space-y-1.5">
